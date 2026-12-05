@@ -4,8 +4,9 @@ import type { Project } from "../data/projects";
 
 interface Props {
   project: Project;
+  directory: string;
 }
-const { project } = Astro.props;
+const { project, directory } = Astro.props;
 const phones = project.images.length > 1;
 const sidePreview = phones && !project.featured;
 ---
@@ -16,7 +17,7 @@ const sidePreview = phones && !project.featured;
   aria-labelledby={`${project.slug}-title`}
   data-reveal
 >
-  <Command text={`cat ./proyectos/${project.slug}/README.md`} />
+  <Command text={`cat ./${directory}/${project.slug}/README.md`} />
   <div class="project-body">
     <div class="project-info">
       <h3 id={`${project.slug}-title`}>{project.name}</h3>
@@ -58,7 +59,7 @@ const sidePreview = phones && !project.featured;
     )}
   </div>
   {!sidePreview && project.images.length > 0 && (
-    <div class:list={["project-preview", { phones }]}>
+    <figure class:list={["project-preview", { phones }]}>
       {project.images.map((image, index) => (
         <img
           src={`/images/${image}`}
@@ -67,7 +68,8 @@ const sidePreview = phones && !project.featured;
           decoding="async"
         />
       ))}
-    </div>
+      {project.imageCaption && <figcaption>{project.imageCaption}</figcaption>}
+    </figure>
   )}
 </article>
 
@@ -139,11 +141,16 @@ const sidePreview = phones && !project.featured;
     margin: 0;
   }
   .project-preview {
-    margin-top: 48px;
+    margin: 48px 0 0;
   }
   .project-preview img {
     max-height: 460px;
     border-radius: 6px;
+  }
+  figcaption {
+    margin-top: 12px;
+    color: var(--muted);
+    font: 13px/1.5 var(--mono);
   }
   .project-preview.phones {
     display: flex;

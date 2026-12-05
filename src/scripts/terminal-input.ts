@@ -1,4 +1,4 @@
-export {};
+import { content, sectionIds } from "../i18n/content";
 
 const terminal = document.querySelector<HTMLElement>("[data-terminal]");
 const form = terminal?.querySelector("form");
@@ -35,9 +35,18 @@ if (
   const files = Array.from(
     document.querySelectorAll<HTMLElement>("[data-terminal-file]"),
   );
-  const sections = ["inicio", "proyectos", "sobre-mi", "contacto"];
+  const locale = document.documentElement.dataset.locale === "es" ? "es" : "en";
+  const { paths, sections, terminal: copy } = content[locale];
+  const spanishPaths = content.es.paths;
+  const englishPaths = content.en.paths;
+  const pathAliases = new Map(
+    (Object.keys(paths) as (keyof typeof paths)[]).flatMap((key) => [
+      [spanishPaths[key], paths[key]],
+      [englishPaths[key], paths[key]],
+    ]),
+  );
   const home = "~/portfolio";
-  const directories = ["proyectos", "premios"];
+  const directories = [paths.projects, paths.awards];
   const commands = [
     "whoami",
     "pwd",
@@ -45,7 +54,7 @@ if (
     "ls",
     "cat",
     "open",
-    "./contacto.sh",
+    `./${paths.contact}`,
     "help",
     "clear",
   ];
@@ -69,6 +78,7 @@ if (
       if (part === "..") parts.pop();
       else if (part && part !== ".") parts.push(part);
     }
+    if (parts[0]) parts[0] = pathAliases.get(parts[0]) ?? parts[0];
     return parts.join("/");
   }
 
@@ -83,15 +93,15 @@ if (
     if (name === "cd" || name === "ls") {
       if (!parent) names = directories;
     } else if (name === "cat" || name === "open") {
-      if (parent === "proyectos") names = projects;
+      if (parent === paths.projects) names = projects;
       else if (!parent) {
         names =
           name === "cat"
             ? [
-                "proyectos/",
+                paths.projects + "/",
                 ...files.map((file) => file.dataset.terminalFile ?? ""),
               ]
-            : [...sections, "proyectos/"];
+            : [...sections, paths.projects + "/"];
       }
     }
     return names.map((entry) => name + " " + prefix + entry);
@@ -177,7 +187,7 @@ if (
     }
 
     const file = files.find((entry) => entry.dataset.terminalFile === path);
-    if (!file) return ["Archivo no encontrado. Usá ls para ver los archivos."];
+    if (!file) return [copy.missingFile];
     const paragraphs = Array.from(file.querySelectorAll("p"), (entry) =>
       entry.innerText.trim(),
     );
@@ -196,10 +206,10 @@ if (
     input.value = "";
 
     const [verb, ...args] = command.toLowerCase().split(" ");
-    const name = resolvePath(verb) === "contacto.sh" ? "contacto" : verb;
+    const name = resolvePath(verb) === paths.contact ? "contact" : verb;
     const path = resolvePath(args[0] ?? "");
-    const slug = path.startsWith("proyectos/")
-      ? path.slice(10).replace(/(\/readme)?\.md$/, "")
+    const slug = path.startsWith(paths.projects + "/")
+      ? path.slice(paths.projects.length + 1).replace(/(\/readme)?\.md$/, "")
       : path;
     const project =
       args[0] && projects.includes(slug) ? document.getElementById(slug) : null;
@@ -207,9 +217,7 @@ if (
     let destination: HTMLElement | null = null;
 
     if (args.length > 1) {
-      response = [
-        "Usá un solo nombre de archivo o sección. Escribí help para ver ejemplos.",
-      ];
+      response = [copy.singleArgument];
     } else {
       switch (name) {
         case "clear":
@@ -226,7 +234,7 @@ if (
           break;
         case "cd":
           if (args[0] && path && !directories.includes(path)) {
-            response = ["cd: No existe esa carpeta."];
+            response = [copy.cdError];
             break;
           }
           directory = args[0] ? path : "";
@@ -234,10 +242,11 @@ if (
           response = [currentPath()];
           break;
         case "ls":
+        case "projects":
         case "proyectos":
-          if (path === "proyectos" || name === "proyectos") {
+          if (path === paths.projects || name !== "ls") {
             response = [projectList.content.cloneNode(true)];
-          } else if (path === "premios") {
+          } else if (path === paths.awards) {
             const awards = document.querySelectorAll(
               "[data-terminal-awards] tbody tr",
             );
@@ -255,67 +264,73 @@ if (
               list([
                 ...directories.map((folder) => folder + "/"),
                 ...files.map((file) => file.dataset.terminalFile ?? ""),
-                "contacto.sh",
+                paths.contact,
               ]),
             ];
           } else {
-            response = ["Carpeta no encontrada. Usá ls para ver las carpetas."];
+            response = [copy.missingDirectory];
           }
           break;
         case "cat":
         case "about":
         case "sobre-mi":
           response =
-            name === "cat" ? read(path, project) : read("sobre-mi.md", null);
+            name === "cat" ? read(path, project) : read(paths.about, null);
           break;
+        case "contact":
         case "contacto":
-        case "./contacto.sh":
           response = [
             list(linksFrom(document.querySelector("[data-terminal-contact]"))),
           ];
           break;
-        case "open":
+        case "open": {
+          const sectionIndex = sections.indexOf(path);
+          const sectionId = sectionIds[sectionIndex] ?? path;
           destination =
             project ??
-            (args[0] && sections.includes(path)
-              ? document.getElementById(path)
+            (args[0] && sectionIds.some((id) => id === sectionId)
+              ? document.getElementById(sectionId)
               : null);
           response = destination
             ? [
-                "Abriendo " +
+                copy.opening +
+                  " " +
                   (destination
                     .querySelector("h1, h2, h3")
                     ?.textContent?.trim() ?? path) +
                   "…",
               ]
-            : [
-                "No encontré esa sección o proyecto. Escribí help para ver ejemplos.",
-              ];
+            : [copy.missingSection];
           break;
-        case "help":
+        }
+        case "help": {
+          const examples = [
+            "ls",
+            `cd ${paths.projects}`,
+            "cd ..",
+            "cd",
+            `ls ./${paths.projects}`,
+            `cat ./${paths.projects}/hydroengine`,
+            `cat ./${paths.about}`,
+            `open ./${paths.projects}/hydroengine`,
+            `open ./${sections[3]}`,
+            `./${paths.contact}`,
+            "whoami",
+            "pwd",
+            "clear",
+          ];
           response = [
-            list([
-              "ls · Listar archivos y carpetas",
-              "cd proyectos · Entrar a una carpeta",
-              "cd .. · Subir un nivel",
-              "cd · Volver a ~/portfolio",
-              "ls ./proyectos · Listar proyectos",
-              "cat ./proyectos/hydroengine · Leer una ficha",
-              "cat ./sobre-mi.md · Leer la bio",
-              "open ./proyectos/hydroengine · Ir a un proyecto",
-              "open ./contacto · Ir a una sección",
-              "./contacto.sh · Ver correo y redes",
-              "whoami · Ver quién soy",
-              "pwd · Ver la ubicación",
-              "clear · Limpiar la pantalla",
-            ]),
-            paragraph("↑ y ↓ recorren el historial. Tab completa el comando."),
+            list(
+              examples.map(
+                (example, index) => `${example} · ${copy.help[index]}`,
+              ),
+            ),
+            paragraph(copy.keyboardHelp),
           ];
           break;
+        }
         default:
-          response = [
-            "Comando desconocido. Escribí help para ver las opciones.",
-          ];
+          response = [copy.unknown];
       }
     }
 

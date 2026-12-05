@@ -1,17 +1,27 @@
 ---
-import { projects } from "../data/projects";
+import { getProjects } from "../data/projects";
+
+import { content, type Locale } from "../i18n/content";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = content[locale];
+const projects = getProjects(locale);
 ---
 
 <section
   class="profile"
   id="terminal"
-  aria-label="Terminal del portfolio"
+  aria-label={copy.terminal.title}
   data-terminal
 >
   <div class="pixel-mark">
     <img src="/images/ug-matrix.svg" width="514" height="173" alt="" />
   </div>
-  <div class="terminal-log" role="log" aria-label="Resultados de la consola">
+  <div class="terminal-log" role="log" aria-label={copy.terminal.results}>
     <div data-entry>
       <p data-prompt>
         <span aria-hidden="true">$ </span>
@@ -19,64 +29,52 @@ import { projects } from "../data/projects";
       </p>
       <div data-response>
         <dl>
-          <div>
-            <dt>nombre</dt>
-            <dd>Uriel Gandelman</dd>
-          </div>
-          <div>
-            <dt>edad</dt>
-            <dd>18</dd>
-          </div>
-          <div>
-            <dt>ciudad</dt>
-            <dd>Buenos Aires, Argentina</dd>
-          </div>
-          <div>
-            <dt>estudio</dt>
-            <dd>TIC en ORT Argentina, último año</dd>
-          </div>
-          <div>
-            <dt>publicado</dt>
-            <dd>StepByStories, en iOS y Android</dd>
-          </div>
-          <div>
-            <dt>ahora</dt>
-            <dd>TraidX</dd>
-          </div>
+          {copy.terminal.profile.map(([label, value]) => (
+            <div>
+              <dt>{label}</dt>
+              <dd>{value}</dd>
+            </div>
+          ))}
         </dl>
       </div>
     </div>
   </div>
 
   <div hidden data-terminal-controls>
-    <div class="command-suggestions" aria-label="Comandos rápidos">
-      <button type="button" data-command="ls ~/portfolio/proyectos">
-        ls <span>Proyectos</span>
+    <div class="command-suggestions" aria-label={copy.terminal.shortcuts}>
+      <button
+        type="button"
+        data-command={`ls ~/portfolio/${copy.paths.projects}`}
+      >
+        ls <span>{copy.projects}</span>
       </button>
-      <button type="button" data-command="cat ~/portfolio/sobre-mi.md">
-        cat <span>Sobre mí</span>
+      <button
+        type="button"
+        data-command={`cat ~/portfolio/${copy.paths.about}`}
+      >
+        cat <span>{copy.about}</span>
       </button>
       <button type="button" data-command="help">
         help
       </button>
     </div>
-    <form aria-label="Consola interactiva">
+    <form aria-label={copy.terminal.console}>
       <label for="terminal-command">
         <span data-terminal-path>~/portfolio</span>
         <span aria-hidden="true">$</span>
-        <span class="sr-only">Comando</span>
+        <span class="sr-only">{copy.terminal.command}</span>
       </label>
       <input
         id="terminal-command"
         name="command"
-        placeholder="Escribí un comando…"
+        placeholder={copy.terminal.placeholder}
         maxlength="120"
         autocomplete="off"
         autocapitalize="off"
         spellcheck="false"
         enterkeyhint="go"
       />
-      <button type="submit">Ejecutar</button>
+      <button type="submit">{copy.terminal.run}</button>
     </form>
   </div>
 

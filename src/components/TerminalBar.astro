@@ -1,16 +1,86 @@
+---
+import { content, sectionIds, type Locale } from "../i18n/content";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = content[locale];
+const languages = [
+  { code: "en", name: "English" },
+  { code: "es", name: "Español" },
+] as const;
+---
+
 <header class="terminal-bar">
-  <a class="terminal-title" href="#inicio" aria-label="Uriel Gandelman, inicio">
+  <a
+    class="terminal-title"
+    href="#inicio"
+    aria-label={`Uriel Gandelman, ${copy.sections[0]}`}
+  >
     uriel@portfolio
   </a>
-  <nav aria-label="Navegación principal">
-    <a href="#inicio" aria-current="location">
-      inicio
-    </a>
-    <a href="#proyectos">proyectos</a>
-    <a href="#sobre-mi">sobre-mi</a>
-    <a href="#contacto">contacto</a>
+  <nav aria-label={copy.navigation}>
+    {sectionIds.map((id, index) => (
+      <a href={`#${id}`} aria-current={index === 0 ? "location" : undefined}>
+        {copy.sections[index]}
+      </a>
+    ))}
   </nav>
-  <button class="terminal-shortcut" type="button" data-open-terminal hidden>
-    Terminal <kbd aria-hidden="true">/</kbd>
-  </button>
+  <div class="terminal-actions">
+    <div class="language-switch" role="group" aria-label={copy.language}>
+      {languages.map(({ code, name }) => (
+        <a
+          href={`/${code}/`}
+          hreflang={code}
+          lang={code}
+          aria-label={name}
+          aria-current={locale === code ? "true" : undefined}
+          data-language={code}
+        >
+          {code.toUpperCase()}
+        </a>
+      ))}
+    </div>
+    <button class="terminal-shortcut" type="button" data-open-terminal hidden>
+      Terminal <kbd aria-hidden="true">/</kbd>
+    </button>
+  </div>
 </header>
+
+<style>
+  .terminal-actions,
+  .language-switch {
+    display: flex;
+    align-items: center;
+  }
+  .terminal-actions {
+    justify-self: end;
+    gap: clamp(6px, 2vw, 20px);
+  }
+  .language-switch {
+    gap: 2px;
+  }
+  .language-switch a {
+    display: grid;
+    min-height: 44px;
+    place-items: center;
+    padding: 0 6px;
+    font: 13px var(--mono);
+    color: var(--muted);
+  }
+  .language-switch a:hover,
+  .language-switch a[aria-current] {
+    color: var(--green);
+  }
+  .language-switch a[aria-current] {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 700px) {
+    .language-switch a {
+      padding-inline: 4px;
+    }
+  }
+</style>

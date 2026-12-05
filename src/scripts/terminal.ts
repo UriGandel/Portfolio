@@ -1,5 +1,19 @@
 export {};
 
+for (const link of document.querySelectorAll<HTMLAnchorElement>(
+  "[data-language]",
+)) {
+  const language = link.dataset.language;
+  if (!language) continue;
+
+  link.addEventListener("click", () => {
+    try {
+      localStorage.setItem("portfolio-locale", language);
+    } catch {}
+    link.hash = window.location.hash;
+  });
+}
+
 const navigation = document.querySelectorAll<HTMLAnchorElement>(
   ".terminal-bar nav a",
 );

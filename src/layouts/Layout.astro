@@ -3,39 +3,61 @@ import "@fontsource/space-grotesk/latin-400.css";
 import "@fontsource/space-grotesk/latin-500.css";
 import "@fontsource/ibm-plex-mono/latin-400.css";
 import "../styles/global.css";
+import { content, type Locale } from "../i18n/content";
 
 interface Props {
   title?: string;
+  locale: Locale;
+  detectLanguage?: boolean;
 }
 
-const { title = "Uriel Gandelman" } = Astro.props;
+const { title = "Uriel Gandelman", locale, detectLanguage } = Astro.props;
+const copy = content[locale];
 ---
 
 <!doctype html>
-<html lang="es-AR">
+<html lang={copy.htmlLang} data-locale={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#0b100e" />
-    <meta
-      name="description"
-      content="Soy Uriel, desarrollador de Buenos Aires. Construyo aplicaciones, sistemas e ideas con inteligencia artificial. Conocé mis proyectos."
-    />
+    <meta name="description" content={copy.description} />
     <meta property="og:title" content={title} />
-    <meta
-      property="og:description"
-      content="Aplicaciones, sistemas e ideas. El portfolio de Uriel Gandelman."
-    />
+    <meta property="og:description" content={copy.ogDescription} />
     <meta property="og:type" content="website" />
     <link rel="icon" href="/images/ug-matrix.svg" type="image/svg+xml" />
+    <link rel="canonical" href={new URL(`/${locale}/`, Astro.site)} />
+    <link rel="alternate" hreflang="en" href={new URL("/en/", Astro.site)} />
+    <link rel="alternate" hreflang="es" href={new URL("/es/", Astro.site)} />
+    <link rel="alternate" hreflang="x-default" href={Astro.site} />
     <title>{title}</title>
+    {detectLanguage && <script is:inline>
+      (() => {
+        let preference;
+        try {
+          preference = localStorage.getItem("portfolio-locale");
+        } catch {}
+        if (preference !== "en" && preference !== "es") {
+          preference = (
+            navigator.languages?.length
+              ? navigator.languages
+              : [navigator.language]
+          )
+            .map((language) => language?.toLowerCase().split("-")[0])
+            .find((language) => language === "en" || language === "es");
+        }
+        if (preference === "es") {
+          location.replace("/es/" + location.search + location.hash);
+        }
+      })();
+    </script>}
     <script is:inline>
       document.documentElement.classList.add("js");
     </script>
   </head>
   <body>
     <a class="skip-link" href="#contenido">
-      Saltar al contenido
+      {copy.skip}
     </a>
     <slot />
   </body>

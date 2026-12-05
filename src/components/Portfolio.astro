@@ -1,0 +1,53 @@
+---
+import Layout from "../layouts/Layout.astro";
+import TerminalBar from "./TerminalBar.astro";
+import Projects from "./Projects.astro";
+import About from "./About.astro";
+import Contact from "./Contact.astro";
+import TerminalInput from "./TerminalInput.astro";
+import { content, type Locale } from "../i18n/content";
+
+interface Props {
+  locale: Locale;
+  detectLanguage?: boolean;
+}
+
+const { locale, detectLanguage } = Astro.props;
+const copy = content[locale];
+---
+
+<Layout {locale} {detectLanguage}>
+  <TerminalBar {locale} />
+  <main id="contenido" class="session">
+    <section id="inicio" class="hero" aria-labelledby="nombre">
+      <div class="hero-grid">
+        <div>
+          <h1 id="nombre">
+            Uriel
+            <br />
+            Gandelman
+          </h1>
+          <p class="role">{copy.role}</p>
+          <p class="intro">{copy.intro}</p>
+          <div class="actions">
+            <a class="button primary" href="#proyectos">
+              ls ./{copy.paths.projects}
+            </a>
+            <a class="text-link" href="#sobre-mi">
+              cat ./{copy.paths.about}
+            </a>
+          </div>
+        </div>
+        <TerminalInput {locale} />
+      </div>
+      <hr class="hero-divider" />
+    </section>
+    <Projects {locale} />
+    <About {locale} />
+    <Contact {locale} />
+  </main>
+</Layout>
+
+<script>
+  import "../scripts/terminal";
+</script>

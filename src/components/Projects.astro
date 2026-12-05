@@ -1,23 +1,31 @@
 ---
 import Command from "./Command.astro";
 import ProjectCard from "./ProjectCard.astro";
-import { projects } from "../data/projects";
+import { getProjects } from "../data/projects";
+
+import { content, type Locale } from "../i18n/content";
+
+interface Props {
+  locale: Locale;
+}
+
+const { locale } = Astro.props;
+const copy = content[locale];
+const projects = getProjects(locale);
 ---
 
 <section id="proyectos" class="projects" aria-labelledby="projects-title">
   <div class="projects-heading" data-reveal>
-    <Command text="ls -l ./proyectos" />
+    <Command text={`ls -l ./${copy.paths.projects}`} />
     <h2 id="projects-title" class="sr-only">
-      Proyectos
+      {copy.projects}
     </h2>
     <table>
       <thead>
         <tr>
-          <th>nombre</th>
-          <th>qué es</th>
-          <th>estado</th>
-          <th>año</th>
-          <th>stack</th>
+          {copy.projectColumns.map((column) => (
+            <th>{column}</th>
+          ))}
         </tr>
       </thead>
       <tbody>
@@ -36,7 +44,7 @@ import { projects } from "../data/projects";
     </table>
   </div>
   {projects.map((project) => (
-    <ProjectCard project={project} />
+    <ProjectCard project={project} directory={copy.paths.projects} />
   ))}
 </section>
 

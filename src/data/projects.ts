@@ -1,3 +1,6 @@
+import type { Locale } from "../i18n/content";
+import { translations } from "./projects.en";
+
 export interface Project {
   slug: string;
   name: string;
@@ -11,10 +14,39 @@ export interface Project {
   output: [string, string][];
   images: string[];
   imageLabels: string[];
+  imageCaption?: string;
   links: { label: string; href: string }[];
 }
 
-export const projects: Project[] = [
+const projects = [
+  {
+    slug: "immune",
+    name: "Immune",
+    kind: "autodefensa para aplicaciones web",
+    status: "ganador del track AI Safety",
+    year: "2026",
+    description:
+      "Un sistema inmunológico para aplicaciones web. Lo construimos en 36 horas y ganamos el track AI Safety de Platanus Hack 26 en Santiago, Chile. El prototipo desvía las solicitudes sospechosas a una copia aislada con datos sintéticos. Si la ejecución confirma una amenaza, Immune la contiene y puede desplegar un parche tras validarlo. Una sospecha infundada solo agrega latencia.",
+    stack: "OpenAPI · OWASP CRS · Claude",
+    featured: true,
+    outputLabel: "hackathon y arquitectura",
+    output: [
+      ["edición", "Platanus Hack 26 · Santiago, Chile · 20 al 22 de noviembre de 2026"],
+      ["equipo 25", "Nicolás Funes, Bautista Silvano, Isidro Pasman y Uriel Gandelman"],
+      ["detección", "Proxy inverso con clasificación determinista a partir del contrato OpenAPI"],
+      ["contención", "Comprobaciones del comportamiento en el clon y reglas temporales acotadas al punto afectado"],
+      ["reparación", "Claude propone el parche. Cinco verificaciones automáticas habilitan el despliegue blue/green con rollback automático."],
+    ],
+    images: ["immune-dashboard.webp"],
+    imageLabels: [
+      "Panel de Immune en una demo guiada, con el resumen de detección, confirmación, contención y reparación de incidentes",
+    ],
+    imageCaption: "Panel de Immune durante una demo guiada con datos sintéticos.",
+    links: [
+      { label: "ver repositorio", href: "https://github.com/platanus-hack/platanus-hack-26-cl-team-25" },
+      { label: "ver hackathon", href: "https://hack.platan.us/26-cl" },
+    ],
+  },
   {
     slug: "stepbystories",
     name: "StepByStories",
@@ -140,11 +172,12 @@ export const projects: Project[] = [
     stack: "Python · Docker",
     outputLabel: "experimento",
     output: [
-      ["clases", "3"],
-      ["acierto", "52 %"],
-      ["referencia", "33 %"],
-      ["modelos", "XGBoost · ElasticNet · PatchTST · FinBERT"],
-      ["estado", "en curso; el acierto no implica rentabilidad"],
+      ["producción", "LightGBM Ranker"],
+      ["research", "16 arquitecturas comparadas"],
+      ["simulación", "ene–ago 2026 · 166 ruedas · costos incluidos"],
+      ["resultado", "+39 % neto vs +29 % de la referencia momentum"],
+      ["validación", "342 variantes · auditado, sin look-ahead"],
+      ["estado", "en curso"],
     ],
     images: ["traidx-1.png", "traidx-2.png", "traidx-3.png", "traidx-4.png"],
     imageLabels: [
@@ -161,24 +194,22 @@ export const projects: Project[] = [
       },
     ],
   },
-  {
-    slug: "womens-healthbench",
-    name: "Women’s HealthBench",
-    kind: "benchmark de modelos",
-    status: "hackathon",
-    year: "2026",
-    description:
-      "Un benchmark para evaluar modelos de IA con datos de salud femenina. Hecho en el Hack-Nation Global AI Hackathon, julio de 2026.",
-    stack: "evaluación con macro-F1",
-    outputLabel: "evaluación",
-    output: [
-      ["v0.1", "macro-F1 0,307"],
-      ["v0.2", "macro-F1 0,270"],
-      ["participantes", "42"],
-      ["días de datos", "5.398"],
-    ],
-    images: [],
-    imageLabels: [],
-    links: [],
-  },
-];
+] as const satisfies Project[];
+
+export type ProjectSlug = (typeof projects)[number]["slug"];
+
+export function getProjects(locale: Locale): Project[] {
+  if (locale === "es") return projects;
+
+  return projects.map((project) => {
+    const { linkLabels, ...translation } = translations[project.slug];
+    return {
+      ...project,
+      ...translation,
+      links: project.links.map((link, index) => ({
+        ...link,
+        label: linkLabels[index],
+      })),
+    };
+  });
+}
