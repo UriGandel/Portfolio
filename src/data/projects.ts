@@ -186,13 +186,7 @@ const projects = [
       "Resumen de inversión",
       "Actividad y rendimiento",
     ],
-    links: [
-      { label: "github", href: "https://www.stepbystories.com/" },
-      {
-        label: "landing",
-        href: "https://hack.platan.us/26/arcade/gravity-duel-final-ten",
-      },
-    ],
+    links: [{ label: "ver demo", href: "https://www.traidx.app/" }],
   },
 ] as const satisfies Project[];
 

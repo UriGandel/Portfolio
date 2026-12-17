@@ -141,6 +141,6 @@ export const translations: Record<ProjectSlug, Translation> = {
       "Investment overview",
       "Activity and performance",
     ],
-    linkLabels: ["github", "landing page"],
+    linkLabels: ["view demo"],
   },
 };
