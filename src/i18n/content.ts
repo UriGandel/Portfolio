@@ -41,7 +41,12 @@ export const content = {
       ["2025", "UdeSA AI Hackathon", "1st place"],
       [
         "2026",
-        "Platanus Hack",
+        "Platanus Hack · Santiago, Chile",
+        "AI Safety track winner at the Platanus Hack Latam Tour final.",
+      ],
+      [
+        "2026",
+        "Platanus Hack · Buenos Aires",
         "Arcade Challenge winner. 100 selected from over 400 applicants.",
       ],
       [
@@ -54,11 +59,7 @@ export const content = {
         "World ORT STEM Communication Award",
         "Certificate of Commendation for a video on the A* algorithm",
       ],
-      [
-        "",
-        "Escuela de Madrijim Hacoaj",
-        "certified youth group leader, cohort 56",
-      ],
+      ["", "Escuela de Madrijim Hacoaj", "non-formal educator"],
     ],
     contactTitle: "Want to build something?",
     contactIntro:
@@ -142,8 +143,13 @@ export const content = {
       ["2025", "UdeSA AI Hackathon", "1.er puesto"],
       [
         "2026",
-        "Platanus Hack",
-        "ganador del Arcade Challenge; 100 seleccionados entre más de 400",
+        "Platanus Hack · Santiago, Chile",
+        "ganador del track de AI Safety en la final del Platanus Hack Latam Tour",
+      ],
+      [
+        "2026",
+        "Platanus Hack · Buenos Aires",
+        "ganador del Arcade Challenge. 100 seleccionados entre más de 400 postulantes",
       ],
       [
         "2025",
@@ -155,7 +161,7 @@ export const content = {
         "World ORT STEM Communication Award",
         "Certificate of Commendation, video sobre el algoritmo A*",
       ],
-      ["", "Escuela de Madrijim Hacoaj", "madrij certificado, camada 56"],
+      ["", "Escuela de Madrijim Hacoaj", "educador no formal"],
     ],
     contactTitle: "¿Construimos algo?",
     contactIntro: "Si tenés un proyecto en mente o querés charlar, escribime.",
